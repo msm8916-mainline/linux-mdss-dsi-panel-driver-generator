@@ -3,8 +3,8 @@ from generator import Options, GpioFlag
 from panel import Panel, BacklightControl
 
 
-def generate_backlight(p: Panel):
-	if p.backlight == BacklightControl.DCS:
+def generate_backlight(p: Panel, options: Options):
+	if p.backlight == BacklightControl.DCS or (p.backlight_cmds and not options.backlight_fallback_dcs):
 		return ""
 	return "\t\tbacklight = <&backlight>;\n"
 
@@ -39,7 +39,7 @@ def generate_panel_dtsi(p: Panel, options: Options) -> None:
 		compatible = "{options.compatible}";
 		reg = <0>;
 
-{generate_backlight(p)}\
+{generate_backlight(p, options)}\
 {generate_supplies(options)}\
 {generate_gpios(options)}\
 
