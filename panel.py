@@ -161,13 +161,14 @@ class CommandSequence:
 				return CommandSequence.State.LP_MODE
 			return CommandSequence.State(prop.as_str())
 
-	def __init__(self, fdt: Fdt2, node: int, cmd: str) -> None:
+	def __init__(self, fdt: Fdt2, node: int, cmd: str, prop_name: Optional[str] = None) -> None:
 		self.state = CommandSequence.State.parse(fdt.getprop_or_none(node, f'qcom,mdss-dsi-{cmd}-command-state'))
 		self.seq = []
 
-		prop = fdt.getprop_or_none(node, f'qcom,mdss-dsi-{cmd}-command')
+		prop_name = prop_name or f'qcom,mdss-dsi-{cmd}-command'
+		prop = fdt.getprop_or_none(node, prop_name)
 		if prop is None:
-			print(f'Warning: qcom,mdss-dsi-{cmd}-command does not exist')
+			print(f'Warning: {prop_name} does not exist')
 			return  # No commands
 		itr = iter(prop)
 
